@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "jojos-news-trigger",
+  "main": "src/index.js",
+  "compatibility_date": "2026-10-01",
+  "observability": { "enabled": true },
+
+  // No HTTP endpoint: this worker only runs on its cron.
+  "workers_dev": false,
+
+  // Cloudflare crons are UTC. 04:30, 05:30 and 06:30 UTC; the worker itself only
+  // acts when it is 06:30 or 07:30 in Berlin, which keeps it right across DST.
+  // One expression = one of the account's cron-trigger slots.
+  "triggers": { "crons": ["30 4,5,6 * * *"] },
+
+  "vars": {
+    "GITHUB_REPO": "JonathanGehret/jojos-news",
+    "WORKFLOW_FILE": "daily-digest.yml",
+    "BERLIN_HOURS": "6,7"
+  }
+  // Secret (wrangler secret put GITHUB_TOKEN): fine-grained token, this repo only,
+  // permission "Actions: Read and write".
+}

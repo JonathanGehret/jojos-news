@@ -13,7 +13,12 @@ on:
     #
     # Bleibt ein Lauf mal aus: den Workflow von Hand starten (Actions-Tab). Der
     # Job prueft vorher email_logs und verschickt nichts doppelt.
-    - cron: '13 2 * * *' # 02:13 UTC -> Start ~03:1x UTC, ~05:1x Berlin (Sommer)
+    #
+    # Seit Dez. 2026 ist das nur noch das Backup: GitHub startete diesen Cron
+    # 7-14 Stunden zu spaet (oder gar nicht). Den puenktlichen Start uebernimmt
+    # der Cloudflare-Worker in trigger-worker/ (workflow_dispatch um 06:30 und
+    # 07:30 Berlin). Laeuft dieser Cron danach doch noch, endet er am Guard.
+    - cron: '13 6 * * *' # 06:13 UTC - Backup, falls der Worker ausfaellt
   # Lets you trigger a run manually from the Actions tab to test.
   workflow_dispatch:
     inputs:

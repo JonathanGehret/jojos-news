@@ -38,7 +38,7 @@ Add these **secrets**:
 | `DATABASE_URL` | the Neon connection string from step 1 |
 | `GEMINI_API_KEY` | your Google AI Studio key |
 | `RESEND_API_KEY` | your Resend API key |
-| `EMAIL_FROM` | `onboarding@resend.dev` (or your verified domain) |
+| `EMAIL_FROM` | `onboarding@resend.dev` (or your verified domain). A bare address gets the display name "Jojo's News" added (override with the `EMAIL_FROM_NAME` env var) |
 | `EMAIL_TO` | the address to receive the digest |
 
 Optional **secrets** to enable Reddit as a news source (free — register a
@@ -84,18 +84,37 @@ Done. From now on it runs **automatically every day**.
 
 ## Schedule & timing
 
-Defined in [.github/workflows/daily-digest.yml](.github/workflows/daily-digest.yml):
-one fixed daily cron, `13 2 * * *` (02:13 UTC). That lands at **~04:00 Berlin in
-summer (CEST) and ~03:00 in winter (CET)** — we accept the 1-hour DST drift on
-purpose. GitHub cron is UTC with no DST, and scheduled runs are often delayed, so
-gating on an exact Berlin hour would skip delayed runs entirely (which is exactly
-what used to happen). A fixed run can only arrive a little later, never skip.
+**The on-time start comes from Cloudflare, not GitHub.** GitHub's `schedule:` trigger
+is best-effort: in Nov/Dec 2026 the 02:13 UTC cron started 7–14 hours late and
+occasionally not at all. A `workflow_dispatch` through the API starts within seconds,
+so a tiny Cloudflare Worker ([trigger-worker/](trigger-worker/)) fires it:
 
-To change the time, edit the single `cron` line (it's UTC). Manual
-(`workflow_dispatch`) runs from the Actions tab work any time, for testing.
+- Cron `30 4,5,6 * * *` (UTC); the worker only acts when it is **06:30 or 07:30 in
+  Berlin**, so the time is right in both CET and CEST. The 07:30 run is a retry: the
+  digest checks `email_logs` first and exits early if the mail already went out.
+- The workflow keeps one GitHub cron, `13 6 * * *`, purely as a backup if the worker
+  breaks. Whenever it actually starts, the same guard stops it from sending twice.
 
-- Scheduled Actions are often delayed 15–60+ min under load — fine for a digest,
-  and the `:13` minute avoids the worst top-of-hour backlog.
+To change the time, edit `BERLIN_HOURS` (and the cron hours to match) in
+`trigger-worker/wrangler.jsonc`, then redeploy. Manual runs from the Actions tab
+work any time.
+
+### Setting up / redeploying the trigger worker
+
+1. Create a **fine-grained GitHub token**: Settings → Developer settings → Fine-grained
+   tokens → repository access *only* `jojos-news`, permission **Actions: Read and
+   write**. Pick a long expiry and note when it expires: an expired token means the
+   digest falls back to GitHub's late cron.
+2. ```bash
+   cd trigger-worker
+   npm install
+   npx wrangler login              # once per machine
+   npx wrangler deploy
+   npx wrangler secret put GITHUB_TOKEN   # paste the token
+   ```
+3. Check: Cloudflare dashboard → Workers → `jojos-news-trigger` → Logs, or the
+   Actions tab the next morning (event `workflow_dispatch` at ~06:30 Berlin).
+
 - **Keep the repo public, or watch your minutes.** Private repos on the Free plan share
   one 2,000 min/month pool across *all* your private repos. A single frequently-scheduled
   workflow elsewhere can exhaust it, and then every workflow — including this digest —
@@ -113,6 +132,7 @@ To change the time, edit the single `cron` line (it's UTC). Manual
 
 | Component | Tier | Cost |
 |-----------|------|------|
+| Cloudflare Workers | Free (one cron trigger) | $0 |
 | GitHub Actions | Free — **unlimited on public repos**; private repos share ~2000 min/mo | $0 |
 | Neon Postgres | Free tier | $0 |
 | Google Gemini | Free API tier (`gemini-flash-latest`) | $0 |

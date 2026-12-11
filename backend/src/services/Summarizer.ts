@@ -34,13 +34,14 @@ class ChainedSummarizer implements Summarizer {
   async generateSummary(
     newsContent: string,
     categoryName: string,
-    focus: string
+    focus: string,
+    alreadyCovered: string[] = []
   ): Promise<string> {
     let lastError: unknown;
 
     for (const provider of this.providers) {
       try {
-        const summary = await provider.generateSummary(newsContent, categoryName, focus);
+        const summary = await provider.generateSummary(newsContent, categoryName, focus, alreadyCovered);
         if (provider !== this.lastUsed) {
           console.warn(`  Fell back to provider "${provider.getProviderName()}"`);
         }

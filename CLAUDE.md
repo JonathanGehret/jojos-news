@@ -31,7 +31,7 @@ never commit it unreviewed.
 2. Summarize using Google Gemini (free tier) — or local Ollama/Mistral — at 5 AM Berlin time
 3. Send curated email digest (6 AM Berlin time)
 
-**Status**: Live in production — deployed on GitHub Actions + Neon, sending daily at ~04:00 Berlin
+**Status**: Live in production — GitHub Actions + Neon, started daily at 06:30 Berlin by the Cloudflare Worker in `trigger-worker/` (see DEPLOYMENT.md)
 
 ---
 
@@ -704,4 +704,4 @@ pkill -f "npm run dev"       # Kill backend process
 ---
 
 **Last Updated**: 2026-08-26  
-**Status**: Live in production — deployed on GitHub Actions + Neon, sending daily at ~04:00 Berlin
+**Status**: Live in production — GitHub Actions + Neon, started daily at 06:30 Berlin by the Cloudflare Worker in `trigger-worker/` (see DEPLOYMENT.md)

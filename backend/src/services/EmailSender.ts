@@ -14,9 +14,22 @@ export class EmailSender {
 
   constructor() {
     this.resend = new Resend(process.env.RESEND_API_KEY);
-    this.emailFrom = process.env.EMAIL_FROM || 'noreply@example.com';
+    this.emailFrom = EmailSender.withDisplayName(
+      process.env.EMAIL_FROM || 'noreply@example.com',
+      process.env.EMAIL_FROM_NAME || "Jojo's News"
+    );
     this.emailTo = process.env.EMAIL_TO || 'user@example.com';
     this.dryRun = process.env.DRY_RUN_EMAIL === 'true';
+  }
+
+  /**
+   * A bare address shows up in the inbox as its local part ("onboarding" for
+   * onboarding@resend.dev), so wrap it as "Name <address>". An EMAIL_FROM that
+   * already carries a display name is left as it is.
+   */
+  static withDisplayName(address: string, name: string): string {
+    if (address.includes('<') || !name.trim()) return address;
+    return `${name.trim()} <${address.trim()}>`;
   }
 
   async sendDailySummary(

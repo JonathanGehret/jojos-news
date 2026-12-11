@@ -164,13 +164,14 @@ export class GeminiClient implements Summarizer {
   async generateSummary(
     newsContent: string,
     categoryName: string,
-    focus: string
+    focus: string,
+    alreadyCovered: string[] = []
   ): Promise<string> {
     if (!this.apiKey) {
       throw new Error('GEMINI_API_KEY is not set');
     }
 
-    const prompt = buildSummaryPrompt(newsContent, categoryName, focus);
+    const prompt = buildSummaryPrompt(newsContent, categoryName, focus, alreadyCovered);
 
     try {
       // Gemini returns transient 503/429s under load. Without a retry a single blip
