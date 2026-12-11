@@ -56,6 +56,9 @@ export class SummarizationService {
     // US-Iran strike) was summarized in each of them — the duplicate paragraphs.
     const assignments = await this.assignNewsToCategories(categories);
     let isFirstCall = true;
+    // Bullets from sections already written, fed to later sections so the same
+    // event reported by different outlets isn't summarized under two headings.
+    const alreadyCovered: string[] = [];
 
     for (const category of categories) {
       try {
@@ -79,7 +82,8 @@ export class SummarizationService {
         const raw = await summarizer.generateSummary(
           this.formatNewsForSummary(newsItems),
           category.name,
-          category.focus
+          category.focus,
+          alreadyCovered
         );
 
         // The prompt asks the model to emit this when nothing genuinely fits the
@@ -111,6 +115,7 @@ export class SummarizationService {
 
         await this.storeSummary(summary);
         summaries.push(summary);
+        alreadyCovered.push(...this.extractBullets(content));
 
         // Only mark items consumed once their summary is safely stored, so a failed
         // category's stories remain available for tomorrow's digest.
@@ -132,6 +137,16 @@ export class SummarizationService {
     }
 
     return { summaries, quiet };
+  }
+
+  /** The bullet lines of a summary, without their "- " markers. */
+  private extractBullets(content: string): string[] {
+    return content
+      .split('\n')
+      .map((line) => line.trim())
+      .filter((line) => line.startsWith('- '))
+      .map((line) => line.slice(2).trim())
+      .filter((line) => line.length > 0);
   }
 
   /**

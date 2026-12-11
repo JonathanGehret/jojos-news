@@ -23,9 +23,10 @@ export class OllamaClient implements Summarizer {
   async generateSummary(
     newsContent: string,
     categoryName: string,
-    focus: string
+    focus: string,
+    alreadyCovered: string[] = []
   ): Promise<string> {
-    const prompt = buildSummaryPrompt(newsContent, categoryName, focus);
+    const prompt = buildSummaryPrompt(newsContent, categoryName, focus, alreadyCovered);
 
     try {
       const response = await this.client.post<OllamaResponse>('/api/generate', {

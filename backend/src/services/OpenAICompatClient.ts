@@ -44,7 +44,8 @@ export class OpenAICompatClient implements Summarizer {
   async generateSummary(
     newsContent: string,
     categoryName: string,
-    focus: string
+    focus: string,
+    alreadyCovered: string[] = []
   ): Promise<string> {
     if (!this.isConfigured()) {
       throw new Error(
@@ -52,7 +53,7 @@ export class OpenAICompatClient implements Summarizer {
       );
     }
 
-    const prompt = buildSummaryPrompt(newsContent, categoryName, focus);
+    const prompt = buildSummaryPrompt(newsContent, categoryName, focus, alreadyCovered);
 
     const response = await this.client.post<ChatCompletionResponse>(
       '/chat/completions',

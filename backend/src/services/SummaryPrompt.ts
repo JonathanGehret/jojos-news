@@ -10,7 +10,9 @@ export interface Summarizer {
   generateSummary(
     newsContent: string,
     categoryName: string,
-    focus: string
+    focus: string,
+    /** Bullets already written in earlier sections of today's email. */
+    alreadyCovered?: string[]
   ): Promise<string>;
   testConnection(): Promise<boolean>;
   getModelName(): string;
@@ -20,8 +22,22 @@ export interface Summarizer {
 export function buildSummaryPrompt(
   newsContent: string,
   categoryName: string,
-  focus: string
+  focus: string,
+  alreadyCovered: string[] = []
 ): string {
+  // The same event often arrives via different outlets and lands in different
+  // categories (a BBC piece under Politics, a TechCrunch piece under Tech), so each
+  // section is told what the email already says.
+  const coveredBlock =
+    alreadyCovered.length > 0
+      ? `
+ALREADY COVERED in earlier sections of today's email — do NOT report these events or
+developments again, even from a different angle or source. If every relevant item is
+already covered, respond with NO_RELEVANT_NEWS:
+${alreadyCovered.map((line) => `- ${line}`).join('\n')}
+`
+      : '';
+
   return `You are a professional news summarizer writing one section of a daily email digest.
 
 Category: ${categoryName}
@@ -49,7 +65,7 @@ CONTENT RULES:
 - Neutral and objective; factual only; no opinions or speculation.
 - Lead with the most important developments.
 - Maximum ${SUMMARY_WORD_LIMIT} words total.
-
+${coveredBlock}
 If NONE of the items genuinely belong to this category, your entire response must be
 exactly this token and nothing else:
 NO_RELEVANT_NEWS
