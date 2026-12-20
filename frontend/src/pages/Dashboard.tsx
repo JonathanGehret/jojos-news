@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { Calendar, AlertCircle, CheckCircle } from 'lucide-react';
+import { Calendar, AlertCircle } from 'lucide-react';
 
 interface Summary {
   id: string;

@@ -1,7 +1,6 @@
 import { Resend } from 'resend';
 import db from '../database/connection';
-// @ts-ignore - uuid v9 type issue
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'crypto';
 import dotenv from 'dotenv';
 
 dotenv.config();
@@ -48,7 +47,7 @@ export class EmailSender {
         console.log(`  HTML Preview: ${html.substring(0, 200)}...`);
 
         // Still log the attempt
-        const logId = uuidv4();
+        const logId = randomUUID();
         await this.logEmailAttempt(logId, this.emailTo, subject, 'sent', null, []);
         return true;
       }
@@ -69,7 +68,7 @@ export class EmailSender {
       }
 
       // Log successful send
-      const logId = uuidv4();
+      const logId = randomUUID();
       await this.logEmailAttempt(logId, this.emailTo, subject, 'sent', null, []);
 
       console.log(`Email sent successfully: ${emailId}`);
@@ -78,7 +77,7 @@ export class EmailSender {
       console.error('Error sending email:', error);
 
       // Log failed attempt
-      const logId = uuidv4();
+      const logId = randomUUID();
       await this.logEmailAttempt(
         logId,
         this.emailTo,

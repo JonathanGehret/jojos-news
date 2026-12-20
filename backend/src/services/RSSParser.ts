@@ -1,7 +1,6 @@
 import axios from 'axios';
 import { NewsItem } from '../types';
-// @ts-ignore - uuid v9 type issue
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'crypto';
 // @ts-ignore - xml2js type issue
 import xml2js from 'xml2js';
 
@@ -171,7 +170,7 @@ export class RSSParser {
           );
 
           newsItems.push({
-            id: uuidv4(),
+            id: randomUUID(),
             title: title,
             description: description.substring(0, 500),
             url: link,
@@ -215,7 +214,7 @@ export class RSSParser {
           );
 
           newsItems.push({
-            id: uuidv4(),
+            id: randomUUID(),
             title: title.substring(0, 200),
             description: summary.substring(0, 500),
             url: link,

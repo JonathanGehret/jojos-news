@@ -1,8 +1,7 @@
 import axios, { AxiosInstance } from 'axios';
 import { NewsItem } from '../types';
 import { matchesKeyword } from './RSSParser';
-// @ts-ignore - uuid v9 type issue
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'crypto';
 import dotenv from 'dotenv';
 
 dotenv.config();
@@ -160,7 +159,7 @@ export class RedditClient {
             );
 
             newsItems.push({
-              id: uuidv4(),
+              id: randomUUID(),
               title: title.substring(0, 200),
               description: content.substring(0, 500),
               url: `https://reddit.com${post.url}`,

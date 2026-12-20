@@ -3,8 +3,7 @@ import db from '../database/connection';
 import { NewsItem, Summary } from '../types';
 import { matchesKeyword } from './RSSParser';
 import topicsConfig from '../config/topics.json';
-// @ts-ignore - uuid v9 type issue
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'crypto';
 import dotenv from 'dotenv';
 
 dotenv.config();
@@ -104,7 +103,7 @@ export class SummarizationService {
         }
 
         const summary: Summary = {
-          id: uuidv4(),
+          id: randomUUID(),
           date: new Date(),
           dayOfWeek: new Date().toLocaleDateString('en-US', { weekday: 'long' }),
           topicName: category.name,
