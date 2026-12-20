@@ -1,8 +1,7 @@
 import axios, { AxiosInstance } from 'axios';
 import { NewsItem } from '../types';
 import dotenv from 'dotenv';
-// @ts-ignore - uuid v9 type issue
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'crypto';
 
 dotenv.config();
 
@@ -77,7 +76,7 @@ export class TwitterClient {
             const user = users.find((u: TwitterUser) => u.id === tweet.author_id);
 
             newsItems.push({
-              id: uuidv4(),
+              id: randomUUID(),
               title: tweet.text.substring(0, 200),
               description: tweet.text,
               url: `https://twitter.com/${user?.username}/status/${tweet.id}`,

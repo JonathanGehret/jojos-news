@@ -3,8 +3,7 @@ import db from '../database/connection';
 import twitterClient from './TwitterClient';
 import rssParser from './RSSParser';
 import redditClient from './RedditClient';
-// @ts-ignore - uuid v9 type issue
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'crypto';
 
 export class NewsAggregator {
   // Fetch from Twitter/X API
@@ -98,7 +97,7 @@ export class NewsAggregator {
     for (const item of newsItems) {
       try {
         await db.execute(query, [
-          uuidv4(),
+          randomUUID(),
           item.title,
           item.description || null,
           item.url,
